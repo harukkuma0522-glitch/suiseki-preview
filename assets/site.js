@@ -210,10 +210,54 @@
     setTimeout(end, 6000);   // 念のため（動きの知らせが来なくても消す）
   });
 
+  /* 5.5) 最初の画面 案A（トップ・第6版 2026-12-22）：地面の層が開いて、写真が現れる（動きは CSS）。
+          .is-go を付けると動き出す。社名の幕があるときは、幕がとけ始めたとき（押して飛ばしたときも）に付ける。
+          1.9秒後に数字を0から数え上げ、2.5秒後に「開き終わった」とする（写真のスライドはそれから動かし始める）。
+          スクロールでは、写真をゆっくり下へ（--py）、道路の白線を左へ（--lane）。自分では動き続けない。 */
+  const fv = document.querySelector('.fv');
+  const fvDone = new Promise(done => {
+    if (!fv || !motion) { done(); return; }
+    let went = false;
+    const countUp = () => fv.querySelectorAll('[data-count]').forEach(b => {
+      const n = Number(b.dataset.count), t0 = performance.now(), D = 900;
+      const step = t => {
+        const p = Math.min(1, (t - t0) / D);
+        b.textContent = String(Math.round(n * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      b.textContent = '0';
+      requestAnimationFrame(step);
+    });
+    const go = () => {
+      if (went) return;
+      went = true;
+      fv.classList.add('is-go');
+      setTimeout(countUp, 1900);
+      setTimeout(done, 2500);
+    };
+    if (introOn) {
+      intro.addEventListener('animationstart', e => { if (e.target === intro && !e.pseudoElement && /^introVeilQ?$/.test(e.animationName)) go(); });
+      introDone.then(go);
+    } else {
+      go();
+    }
+    const sky = fv.querySelector('.fv-sky');
+    let raf = 0;
+    const move = () => {
+      raf = 0;
+      const y = Math.max(0, window.scrollY);
+      if (fv.getBoundingClientRect().bottom < 0) return;
+      fv.style.setProperty('--py', Math.min(y * 0.28, sky ? sky.offsetHeight * 0.16 : 0).toFixed(1) + 'px');
+      fv.style.setProperty('--lane', (-y * 0.9).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(move); }, { passive: true });
+    move();
+  });
+
   /* 5) 最初の画面の写真のスライド（トップ）
         3秒ごとに重なって切りかわり、6周（約72秒）で止まる。「止める」ボタンと点で選べる。画面の外・裏のタブでは止まる。
         「動きを減らす」設定・データ節約の設定では自動で動かず、点で選ぶだけ。2枚目からは、ページを読み終えてから読む。 */
-  const hero = document.querySelector('.hero');
+  const hero = document.querySelector('.fv') || document.querySelector('.hero');   // 第6版から .fv
   const hs = document.querySelector('[data-hero-slider]');
   if (hero && hs) {
     const slides = [...hs.querySelectorAll('.hs-slide')];
@@ -222,7 +266,7 @@
     const pauseBtn = hero.querySelector('.hs-pause');
     const INT = 3000, LOOPS = 6;   // 2026-11-18 に6秒から3秒へ（依頼主の「2倍速く」）。止まるまでの時間は前と同じ約72秒
     hero.style.setProperty('--hs-int', INT / 1000 + 's');
-    let cur = 0, timer = 0, steps = 0, paused = !motion, inView = true, introWait = introOn;
+    let cur = 0, timer = 0, steps = 0, paused = !motion, inView = true, introWait = introOn || (!!fv && motion);
     const load = s => {
       if (!s) return;
       s.querySelectorAll('[data-srcset]').forEach(el => { el.setAttribute('srcset', el.dataset.srcset); el.removeAttribute('data-srcset'); });
@@ -279,7 +323,7 @@
     if (document.readyState === 'complete') load(slides[1]); else window.addEventListener('load', () => load(slides[1]));
     setPauseUi();
     start();
-    introDone.then(() => { if (introWait) { introWait = false; start(); } });   // 社名の幕が消えてから動かし始める
+    Promise.all([introDone, fvDone]).then(() => { if (introWait) { introWait = false; start(); } });   // 社名の幕が消え、最初の画面が開き終わってから動かし始める
   }
 
   /* 6) 事業内容のスライド：矢印で1枚ずつ送る（スマホは指で横に送る）。端ではボタンを止める */
