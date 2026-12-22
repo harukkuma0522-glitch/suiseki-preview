@@ -832,3 +832,139 @@ html.intro-skip .hero-in>*{animation:introUp2 1s cubic-bezier(.2,.7,.2,1) var(--
 html:not(.motion) .gal-pause{display:none}
 /* 事業内容のカードが流れている間（site.js の 6.5）。位置合わせとなめらかな送りを切る */
 html.motion .gal-track.is-flow{scroll-snap-type:none;scroll-behavior:auto}
+
+/* ================= 第6版（2026-12-22）：最初の画面 案A「地面の層が開いて、写真が現れる」 =================
+   上＝地上（会社の現場の写真）、下＝道路の断面（表層＝アスファルト・路盤＝砕石・路床＝土）。
+   「見えなくなる所を、いちばん丁寧に。」を、完成すると見えなくなる地面の中に置く。グラデーションは使わず、層の境目はまっすぐ切る。
+   開く動き（html.motion のときだけ。site.js 5.5 が .is-go を付ける。社名の幕があるときは、幕がとけ始めたら）：
+     0〜0.6秒 土と砕石が下から積み上がる → 0.35秒〜 表層の水色の線が左から引かれる → 0.55秒〜 写真の所に白い切り線
+     → 0.95秒〜 アスファルトが上下に割れて写真が出る（少し寄った所から引く） → 1.2秒〜 言葉が地面の線の下から1字ずつ
+     → 1.9秒〜 数字が数え上がる・ボタン → 2.3秒〜 「募集中」の札が右からすべり込む。
+   スクロールでは、写真がゆっくり・道路の白線が速く動く（site.js が --py・--lane を渡す。自分では動き続けない）。 */
+.fv{--asph:#22282E;--base:#A39D91;--soil:#7A5C3E;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100svh - var(--head-h) - 48px);color:#fff;overflow:clip;
+  background-color:var(--asph);background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.5px),radial-gradient(rgba(0,0,0,.3) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,4px 6px}
+/* 地上（写真） */
+.fv-sky{position:relative;z-index:2;flex:1 1 auto;min-height:clamp(220px,30svh,560px)}
+.fv .hs{position:absolute;inset:0;z-index:0;height:auto;overflow:hidden}
+.fv .hs-slides{inset:-16% 0 0 0;translate:0 var(--py,0px)}
+.fv .hs-slide img{object-position:var(--pos,50% 40%)}
+.fv.is-playing .hs-bar i{animation:hsbar var(--hs-int,6s) linear forwards}
+.fv .hs-ctrl{position:absolute;top:14px;left:16px;bottom:auto;right:auto;z-index:2;gap:8px;padding:2px 6px 2px 16px;border-radius:999px;background:rgba(17,26,35,.55)}
+.fv .hs-cap{display:block;text-shadow:none}
+.fv .hs-dot{width:34px}
+.fv .hs-pause{min-height:36px;border:0;background:transparent;padding-inline:8px}
+.fv .hs-bar{left:16px;right:16px;bottom:3px;height:2px}
+html:not(.motion) .fv .hs-ctrl{padding-right:12px}
+/* 「募集中」の札：写真と地面の境目にまたがる */
+.fv-badge{position:absolute;right:clamp(16px,3.2vw,52px);bottom:0;z-index:3;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:6px;background:#fff;color:var(--navy);text-decoration:none;box-shadow:0 14px 34px rgba(0,0,0,.3);transform:translateY(50%);transition:transform .2s,box-shadow .2s}
+.fv-badge:hover{transform:translateY(calc(50% - 3px));box-shadow:0 18px 40px rgba(0,0,0,.34)}
+.fv-badge-dot{position:relative;width:10px;height:10px;flex:none;border-radius:50%;background:#16A862}
+.fv-badge-dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #16A862;opacity:0}
+.fv-badge-t{display:flex;flex-direction:column;line-height:1.35}
+.fv-badge-t small{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--blue)}
+.fv-badge-t b{font-family:var(--f-head);font-weight:900;font-size:18px;letter-spacing:.03em}
+.fv-badge-go{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:var(--blue);color:#fff}
+.fv-badge-go svg{width:20px;height:20px}
+/* 地面（道路の断面） */
+.fv-ground{position:relative;z-index:1}
+.fv-asph{position:relative;padding:clamp(24px,2.6vw,40px) 0 clamp(40px,3.6vw,54px)}
+.fv-asph::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--sky);transform-origin:left}
+.fv h1{margin:0;color:#fff;font-weight:900}
+.fv-kick{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-family:var(--f-body);font-size:clamp(13px,1.1vw,16px);font-weight:700;line-height:1.5;letter-spacing:.08em;color:#BCD8EC}
+.fv-kick::before{content:"";width:34px;height:3px;flex:none;background:var(--sky)}
+.fv-copy{display:block;font-family:var(--f-head);font-size:clamp(34px,5.2vw,92px);line-height:1.12;letter-spacing:.04em}
+.fv-line{display:block;overflow:hidden;padding-bottom:.05em;white-space:nowrap}
+.fv-line i{display:inline-block;font-style:normal}
+.fv-copy em{font-style:normal;color:#80D1FA}
+.fv-lane{position:absolute;left:0;right:0;bottom:16px;height:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.82) 0 56px,transparent 56px 112px);background-position:var(--lane,0px) 0}
+.fv-tag{position:absolute;right:clamp(14px,2vw,30px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;line-height:1;letter-spacing:.2em;color:rgba(255,255,255,.6);pointer-events:none}
+.fv-tag::before{content:"";width:28px;height:1px;background:currentColor}
+.fv-tag i{font-style:normal;font-family:var(--f-body);font-weight:700;letter-spacing:.1em}
+.fv-asph .fv-tag{top:auto;bottom:34px;transform:none}
+.fv-base{position:relative;height:clamp(18px,2.2vw,30px);background-color:var(--base);
+  background-image:radial-gradient(circle,#6F695E 1.6px,transparent 2.2px),radial-gradient(circle,#D2CCC0 1.2px,transparent 1.8px),radial-gradient(circle,#857E72 2.4px,transparent 3px);background-size:9px 9px,7px 7px,17px 13px;background-position:0 0,3px 4px,8px 2px}
+.fv-base .fv-tag{color:rgba(28,32,37,.85)}
+.fv-soil{position:relative;padding:clamp(14px,1.6vw,22px) 0;background-color:var(--soil);
+  background-image:radial-gradient(rgba(0,0,0,.17) 1.2px,transparent 1.8px),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px);background-size:10px 10px,13px 13px;background-position:0 0,5px 7px}
+.fv-soil .fv-tag{top:auto;bottom:8px;transform:none;color:rgba(255,255,255,.66)}
+.fv-soil-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px 32px}
+.fv-facts{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px}
+.fv-hook{margin:0;font-family:var(--f-head);font-weight:900;font-size:clamp(18px,1.7vw,25px);line-height:1.3;letter-spacing:.06em;white-space:nowrap}
+.fv-nums{display:flex}
+.fv-nums li{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:baseline;column-gap:3px;padding:0 18px;border-left:1px solid rgba(255,255,255,.3)}
+.fv-nums li:first-child{padding-left:0;border-left:0}
+.fv-nums b{min-width:.6em;font-size:clamp(28px,2.5vw,38px);font-weight:600;line-height:1;letter-spacing:.02em;text-align:right;font-variant-numeric:tabular-nums}
+.fv-nums small{font-size:14px;font-weight:700}
+.fv-nums span{grid-column:1/-1;margin-top:4px;font-size:12px;line-height:1.4;letter-spacing:.06em;color:rgba(255,255,255,.85)}
+.fv-hookbox{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.fv-facts .tbd{margin:0;background:transparent;color:#F3E6D6;border-color:rgba(255,255,255,.55);font-size:11px}
+.fv-btns .btn{min-height:54px}
+.fv-btns .btn-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.fv-btns .btn-ghost svg{color:#fff}
+.fv-btns .btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+/* 開く動き（html.motion のときだけ。.is-go が付くまでは、層も写真も字も隠しておく） */
+html.motion .fv:not(.is-go) .fv-soil,html.motion .fv:not(.is-go) .fv-base{clip-path:inset(100% 0 0 0)}
+html.motion .fv:not(.is-go) .hs{clip-path:inset(50% 0 50% 0)}
+html.motion .fv:not(.is-go) .fv-asph::before{transform:scaleX(0)}
+html.motion .fv:not(.is-go) .fv-line i{transform:translateY(112%)}
+html.motion .fv:not(.is-go) :is(.fv-kick,.fv-tag,.fv-facts,.fv-btns,.fv-badge,.hs-ctrl,.fv-lane){opacity:0}
+html.motion .fv.is-go .fv-soil{animation:fvBuild .55s cubic-bezier(.6,0,.2,1) both}
+html.motion .fv.is-go .fv-base{animation:fvBuild .5s cubic-bezier(.6,0,.2,1) .16s both}
+html.motion .fv.is-go .fv-asph::before{animation:fvLine .7s cubic-bezier(.7,0,.2,1) .35s both}
+html.motion .fv.is-go .fv-sky::after{content:"";position:absolute;left:0;right:0;top:50%;z-index:1;height:2px;margin-top:-1px;background:#fff;transform-origin:left;animation:fvCut .75s cubic-bezier(.7,0,.2,1) .55s both}
+html.motion .fv.is-go .hs{animation:fvOpen 1s cubic-bezier(.8,0,.15,1) .95s both}
+html.motion .fv.is-go .hs-slides{animation:fvZoom 2.4s cubic-bezier(.2,.7,.2,1) .95s both}
+html.motion .fv.is-go .fv-line i{animation:fvRise .8s cubic-bezier(.2,.75,.2,1) calc(1.2s + var(--i) * .045s) both}
+html.motion .fv.is-go .fv-kick{animation:fvIn .8s ease 1.05s both}
+html.motion .fv.is-go .fv-tag,html.motion .fv.is-go .fv-lane{animation:fvFade .8s ease .9s both}
+html.motion .fv.is-go .fv-facts{animation:fvIn .8s ease 1.9s both}
+html.motion .fv.is-go .fv-btns{animation:fvIn .8s ease 2.02s both}
+html.motion .fv.is-go .hs-ctrl{animation:fvFade .6s ease 2s both}
+html.motion .fv.is-go .fv-badge{animation:fvBadge .9s cubic-bezier(.3,1.35,.5,1) 2.3s backwards}   /* 終わったら元の位置（押したときに少し上がる動きを残す） */
+html.motion .fv.is-go .fv-badge-dot::after{animation:fvPing 1.8s ease-out 3.2s 4}
+@keyframes fvBuild{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes fvLine{from{transform:scaleX(0)}to{transform:none}}
+@keyframes fvCut{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes fvOpen{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0)}}
+@keyframes fvZoom{from{transform:scale(1.2)}to{transform:none}}
+@keyframes fvRise{from{transform:translateY(112%)}to{transform:none}}
+@keyframes fvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fvFade{from{opacity:0}to{opacity:1}}
+@keyframes fvBadge{from{opacity:0;transform:translate(calc(100% + 60px),50%)}to{opacity:1;transform:translate(0,50%)}}
+@keyframes fvPing{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+/* 社名の幕の、前の最初の画面向けの動きは使わない */
+html.has-intro .fv .hs-slides,html.intro-skip .fv .hs-slides{animation:none}
+html.motion.has-intro .fv.is-go .hs-slides,html.motion.intro-skip .fv.is-go .hs-slides{animation:fvZoom 2.4s cubic-bezier(.2,.7,.2,1) .95s both}
+
+@media (max-width:900px){
+  .fv-sky{min-height:clamp(240px,42svh,460px)}
+  .fv .hs-slide img{object-position:var(--pos-sp,var(--pos,50% 40%))}
+  .fv-tag{display:none}
+  .fv-soil-in{gap:16px}
+}
+@media (max-width:767px){
+  .fv-btns{display:none}   /* スマホは下の帯に電話とお問い合わせがある */
+}
+@media (max-width:600px){
+  .fv{min-height:0}
+  .fv-sky{min-height:clamp(168px,30svh,300px)}
+  .fv .hs-ctrl{top:10px;left:10px;padding-left:6px}
+  .fv .hs-cap{display:none}
+  .fv-badge{right:12px;gap:10px;padding:9px 9px 9px 13px}
+  .fv-badge-t small{font-size:11px}
+  .fv-badge-t b{font-size:15px}
+  .fv-badge-go{width:34px;height:34px}
+  .fv-asph{padding:46px 0 38px}
+  .fv-kick{gap:10px;margin-bottom:12px;font-size:12.5px}
+  .fv-kick::before{width:22px}
+  .fv-copy{font-size:9.1vw}
+  .fv-lane{bottom:13px;height:4px}
+  .fv-soil{padding:18px 0 20px}
+  .fv-facts{gap:10px}
+  .fv-hook{font-size:17px}
+  .fv-nums li{padding:0 14px}
+  .fv-nums b{font-size:30px}
+  .fv-nums small{font-size:13px}
+  .fv-nums span{font-size:11px;letter-spacing:.02em}
+}

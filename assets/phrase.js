@@ -10,7 +10,7 @@
 
   const JA = /[぀-ヿ㐀-鿿]/;
   const KANJI = /^[㐀-鿿]+$/;
-  const SKIP = 'script,style,noscript,template,textarea,select,option,title,svg,.tel-no,.tbd,.choices';
+  const SKIP = 'script,style,noscript,template,textarea,select,option,title,svg,.tel-no,.tbd,.choices,.fv-copy';   // .fv-copy は1字ずつ動かす字（トップの最初の画面）
   const len = s => [...s].length;
   const kind = s => /^\s+$/.test(s) ? 'sp'
     : /^[、。，．！？!?…・／：]+$/.test(s) ? 'end'     // ここで切ってよい記号
